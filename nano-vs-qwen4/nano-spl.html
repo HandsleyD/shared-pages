@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scottish Premiership — season so far</title>
+  <style>
+    :root {
+      --ink: #17202a;
+      --muted: #5d6872;
+      --paper: #f7f8f6;
+      --card: #ffffff;
+      --line: #d9dee2;
+      --accent: #0b6b4f;
+      --warm: #a44a18;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+    header {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    .kicker {
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 0 0 8px;
+    }
+    h1, h2, h3 { line-height: 1.2; margin-top: 0; }
+    h1 { font-size: clamp(1.65rem, 5vw, 2.35rem); margin-bottom: 10px; }
+    h2 { font-size: 1.25rem; margin-bottom: 10px; }
+    h3 { font-size: 1.05rem; margin-bottom: 8px; }
+    .lede { font-size: 1.05rem; margin: 0; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .card, section, article {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card { padding: 14px; }
+    .card strong { display: block; font-size: 1.5rem; color: var(--accent); }
+    .card span { color: var(--muted); font-size: 0.85rem; }
+    section { margin-bottom: 18px; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+    td.num, th.num { text-align: right; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .note { color: var(--muted); font-size: 0.85rem; margin: 8px 0 0; }
+    .old-firm { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    article { border: 1px solid var(--line); }
+    ul { margin: 0; padding-left: 1.2rem; }
+    li { margin: 7px 0; }
+    .highlight { border-left: 4px solid var(--accent); }
+    .highlight.warm { border-left-color: var(--warm); }
+    .sources { color: var(--muted); font-size: 0.82rem; }
+    .sources a { color: var(--accent); }
+    @media (max-width: 640px) {
+      main { padding: 14px 10px 28px; }
+      header, section, article { padding: 14px; }
+      .cards { grid-template-columns: 1fr; }
+      .old-firm { grid-template-columns: 1fr; }
+      th, td { padding: 8px 6px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="kicker">Fresh SPFL snapshot · 19 December 2026</p>
+      <h1>Scottish Premiership: season so far</h1>
+      <p class="lede">Rangers lead Celtic by two points, but Celtic have the better goal difference. Hearts remain in the title race, and the league has produced some genuinely unusual results.</p>
+    </header>
+
+    <div class="cards" aria-label="Key numbers">
+      <div class="card"><strong>42</strong><span>Rangers points from 17 games</span></div>
+      <div class="card"><strong>40</strong><span>Celtic points from 17 games</span></div>
+      <div class="card"><strong>+25</strong><span>Celtic and Hearts goal difference</span></div>
+    </div>
+
+    <section>
+      <h2>Full Premiership table</h2>
+      <p>SPFL updated this table at 17:01 on 19/12/2026. Its public table lists played, goal difference and points.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Pos</th><th>Team</th><th class="num">Pld</th><th class="num">GD</th><th class="num">Pts</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Rangers</td><td class="num">17</td><td class="num">+19</td><td class="num">42</td></tr>
+            <tr><td>2</td><td>Celtic</td><td class="num">17</td><td class="num">+25</td><td class="num">40</td></tr>
+            <tr><td>3</td><td>Heart of Midlothian</td><td class="num">17</td><td class="num">+25</td><td class="num">35</td></tr>
+            <tr><td>4</td><td>Falkirk</td><td class="num">19</td><td class="num">+5</td><td class="num">27</td></tr>
+            <tr><td>5</td><td>Dundee United</td><td class="num">18</td><td class="num">-4</td><td class="num">26</td></tr>
+            <tr><td>6</td><td>St. Johnstone</td><td class="num">18</td><td class="num">-6</td><td class="num">21</td></tr>
+            <tr><td>7</td><td>St. Mirren</td><td class="num">19</td><td class="num">-16</td><td class="num">21</td></tr>
+            <tr><td>8</td><td>Motherwell</td><td class="num">19</td><td class="num">-6</td><td class="num">20</td></tr>
+            <tr><td>9</td><td>Dundee</td><td class="num">19</td><td class="num">-13</td><td class="num">20</td></tr>
+            <tr><td>10</td><td>Aberdeen</td><td class="num">18</td><td class="num">-7</td><td class="num">18</td></tr>
+            <tr><td>11</td><td>Hibernian</td><td class="num">18</td><td class="num">-8</td><td class="num">18</td></tr>
+            <tr><td>12</td><td>Kilmarnock</td><td class="num">19</td><td class="num">-14</td><td class="num">18</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">All 12 Premiership clubs are included. The SPFL page does not expose wins, draws, losses or goals for/against in this view.</p>
+    </section>
+
+    <section>
+      <h2>How Celtic and Rangers have done</h2>
+      <div class="old-firm">
+        <article>
+          <h3>Rangers</h3>
+          <ul>
+            <li>42 points from 17 games and a +19 goal difference: two points ahead of Celtic.</li>
+            <li>Sky Sports reports them as unbeaten in their last 15 Premiership games.</li>
+            <li>Ryan Naderi’s 11 goals have been crucial to their form this season, according to Sky.</li>
+          </ul>
+        </article>
+        <article>
+          <h3>Celtic</h3>
+          <ul>
+            <li>40 points from 17 games and a +25 goal difference: two points behind Rangers despite the stronger GD.</li>
+            <li>Sky quotes Shaun Maloney describing a difficult period and a gradual return to consistency after awkward European fixtures and travel.</li>
+            <li>The BBC refers to Camilo Duran’s “magic” as part of Celtic’s season narrative.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Over achievers and stand-out players</h2>
+      <article class="highlight">
+        <h3>Hearts: the biggest over achiever</h3>
+        <ul>
+          <li>35 points from 17 games, +25 GD, and seven points behind Rangers in the SPFL snapshot.</li>
+          <li>The BBC says Hearts are the league’s top scorers with 46 league goals; Sky reports their last five league wins came by an aggregate 23–2.</li>
+        </ul>
+      </article>
+      <article class="highlight warm">
+        <h3>Falkirk and St Mirren: the volatility</h3>
+        <ul>
+          <li>Falkirk had a six-game winning streak from the beginning of October through November; the BBC says they have since gone without a win in four. They are fourth with 27 points from 19 games.</li>
+          <li>St Mirren made a superb away performance to stun Dundee United on Saturday, according to the BBC.</li>
+        </ul>
+      </article>
+      <article>
+        <h3>Players to watch</h3>
+        <ul>
+          <li><strong>Ryan Naderi (Rangers):</strong> 11 goals this season.</li>
+          <li><strong>Zidane Iqbal and Dylan Tait (Dundee United):</strong> the BBC calls them silky midfielders and notes some have claimed the division’s best midfield.</li>
+          <li><strong>Camilo Duran (Celtic):</strong> the BBC highlights his “magic” without attaching a specific season statistic.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section>
+      <h2>What to watch next</h2>
+      <p>The SPFL fixtures page lists Aberdeen v Celtic on Sunday 20 December at 12:00. Sky also reports Rangers hosting Hearts on Sunday, making this a significant weekend for the title race.</p>
+    </section>
+
+    <footer class="sources">
+      <p>Fresh sources read on 19 December 2026:</p>
+      <ul>
+        <li><a href="https://spfl.co.uk/league/premiership/table">SPFL — William Hill Premiership table</a></li>
+        <li><a href="https://bbc.co.uk/sport/football/articles/crvg26n3p871o">BBC Sport — “Scottish Premiership: Shaping up to be season like no other”</a></li>
+        <li><a href="https://www.skysports.com/football/news/13624780/scottish-premiership-celtic-go-to-aberdeen-and-rangers-host-hearts-live-on-sky-could-there-be-a-change-at-the-top">Sky Sports — Celtic at Aberdeen and Rangers host Hearts</a></li>
+      </ul>
+    </footer>
+  </main>
+</body>
+</html>

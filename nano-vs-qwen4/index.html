@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nano vs qwen4: same jobs, side by side</title>
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--ink:#1c2421;--mute:#5a6661;--line:#d9dfdb;--ok:#17653f;--bad:#a3341f;--link:#0b5c8a}
+@media(prefers-color-scheme:dark){:root{--bg:#121715;--card:#1b221f;--ink:#e8eeea;--mute:#a0ada7;--line:#313b37;--ok:#7fd0a4;--bad:#f09a86;--link:#86c8ee}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:1280px;margin:auto;padding:32px 16px 64px}h1{font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.2;margin:0 0 8px}
+h2{margin:48px 0 4px;font-size:1.35rem}p{margin:0 0 12px;max-width:75ch}.mute{color:var(--mute)}a{color:var(--link)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}@media(max-width:760px){.pair{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.txt{padding:14px 16px}.txt h3{margin:0;font-size:1.05rem}.txt ul{margin:8px 0 0;padding-left:20px}
+iframe{width:100%;height:560px;border:0;border-top:1px solid var(--line);background:#fff;margin-top:auto}
+.none{border-top:1px solid var(--line);min-height:200px;flex:1;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mute)}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--card);margin-top:12px}th,td{text-align:left;padding:9px 12px;border:1px solid var(--line)}
+</style></head><body><main>
+<h1>Nano vs qwen4: same jobs, side by side</h1>
+<p>Two AI models running entirely on one laptop (8 GB graphics card, 48 GB memory), given identical prompts on 19 December 2026. The pages are exactly as each model wrote them, mistakes included, except for one repaired game that is clearly marked.</p>
+<div class="scroll"><table><tr><th></th><th>Mistral 5 Nano (95B, 2-bit)</th><th>Qwen4-35B-A3B (3-bit)</th></tr>
+<tr><td>Writing speed</td><td>about 36 tokens/s</td><td>about 55 tokens/s</td></tr>
+<tr><td>Reading a long prompt</td><td>about 630 tokens/s</td><td>about 1,560 tokens/s</td></tr>
+<tr><td>Football page</td><td>7 min 27 s</td><td>5 min 8 s</td></tr>
+<tr><td>Three builds</td><td>None finished (see note)</td><td>All three finished</td></tr></table></div>
+<p class="mute" style="margin-top:12px">Fairness note: Nano's builds ran at high thinking effort with a 32,000-token limit, and qwen4's at low effort with a 60,000-token limit. Nano's reruns on qwen4's settings were skipped to save time, so the builds show what qwen4 can do but are not a fair head-to-head. The football page is.</p>
+
+<h2>Scottish Premiership season so far</h2><p class="mute">Live web search, then write a page. Both tables were checked against the SPFL's own.</p>
+<div class="pair">
+<div class="card"><div class="txt"><h3>Nano</h3><a href="nano-spl.html">Open full page</a><ul><li><span class="ok">All 12 table rows correct</span>, but no wins, draws, losses or goals</li><li><span class="bad">Out of date:</span> Hearts have 49 league goals, not 46; St Mirren's win over Dundee United was not this Saturday</li></ul></div><iframe loading="lazy" title="Nano's football page" src="nano-spl.html"></iframe></div>
+<div class="card"><div class="txt"><h3>qwen4</h3><a href="qwen4-spl.html">Open full page</a><ul><li><span class="ok">All 12 table rows correct</span>, with every column</li><li><span class="bad">Wrong:</span> Hearts are 7 points off the top, not 3; Sunday's match is Rangers v Hearts at Ibrox, not Tynecastle; 4th to 9th is 7 points, not 6</li></ul></div><iframe loading="lazy" title="qwen4's football page" src="qwen4-spl.html"></iframe></div>
+</div><p class="mute" style="margin-top:10px">Quotes, transfers and scoring charts on both pages were not checked.</p>
+
+<h2>Highland loch scene</h2><p class="mute">Drawn entirely in code. Move the time slider, change the weather, and wait a minute or so for something to surface.</p>
+<div class="pair">
+<div class="card"><div class="txt"><h3>Nano</h3>16 min 20 s</div><div class="none">No page. It used its whole 32,000-token limit without writing any code.</div></div>
+<div class="card"><div class="txt"><h3>qwen4</h3>4 min 34 s. <a href="qwen4-loch.html">Open full page</a><ul><li><span class="ok">Works first time</span>, day, night, weather and creature included</li><li>It rains from a clear blue sky</li></ul></div><iframe loading="lazy" title="qwen4's loch scene" src="qwen4-loch.html"></iframe></div>
+</div>
+
+<h2>Penalty shootout game</h2><p class="mute">Press and hold to aim and build power, then let go.</p>
+<div class="pair">
+<div class="card"><div class="txt"><h3>Nano</h3>16 min 3 s</div><div class="none">Cut off partway by the 32,000-token limit, so it never starts. qwen4's game needed 33,000 tokens and would have hit that limit too.</div></div>
+<div class="card"><div class="txt"><h3>qwen4</h3>10 min 53 s. <a href="qwen4-penalty-fixed.html">Play the repaired copy</a> or <a href="qwen4-penalty.html">see the original</a><ul><li><span class="bad">The original crashes on the first shot:</span> the ball was never told where to go</li><li>Shown here: a copy with that one line repaired by Claude</li></ul></div><iframe loading="lazy" title="qwen4's penalty game, repaired" src="qwen4-penalty-fixed.html"></iframe></div>
+</div>
+
+<h2>Annuity-immediate vs annuity-due explainer</h2>
+<div class="pair">
+<div class="card"><div class="txt"><h3>Nano</h3>Not finished</div><div class="none">Stopped early when the test settings were changed, and not rerun.</div></div>
+<div class="card"><div class="txt"><h3>qwen4</h3>3 min 19 s. <a href="qwen4-annuity.html">Open full page</a><ul><li><span class="ok">Present values correct</span> on all five settings tested</li><li><span class="bad">Quiz question 2 is marked wrongly:</span> $3,790.79 is the right answer, but the page rejects it</li><li><span class="bad">The "Play discounting" animation is broken</span> and shows $0.00 totals</li></ul></div><iframe loading="lazy" title="qwen4's annuity explainer" src="qwen4-annuity.html"></iframe></div>
+</div>
+</main></body></html>
