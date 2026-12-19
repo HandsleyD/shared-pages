@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Annuity-Immediate vs Annuity-Due — Interactive Explainer</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --card2:#243146; --ink:#e2e8f0; --muted:#94a3b8;
+    --due:#38bdf8; --imm:#fbbf24; --ok:#4ade80; --bad:#f87171; --line:#334155;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+  .wrap{max-width:960px;margin:0 auto;padding:16px}
+  h1{font-size:1.35rem;margin:8px 0 4px}
+  h2{font-size:1.05rem;margin:0 0 10px;color:var(--due)}
+  .sub{color:var(--muted);font-size:.9rem;margin-bottom:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+  input[type=range]{width:100%;accent-color:var(--due)}
+  .val{font-weight:700;color:var(--ink)}
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  .pvcard{background:var(--card2);border-radius:10px;padding:12px;border-left:5px solid var(--line)}
+  .pvcard.due{border-left-color:var(--due)}
+  .pvcard.imm{border-left-color:var(--imm)}
+  .pvbig{font-size:1.5rem;font-weight:800}
+  .due .pvbig{color:var(--due)} .imm .pvbig{color:var(--imm)}
+  .formula{font-family:"Times New Roman",Georgia,serif;font-size:1.15rem;margin:8px 0;overflow-x:auto}
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px}
+  .frac .top{border-bottom:1px solid var(--ink);padding:0 6px}
+  .frac .bot{padding:0 6px}
+  .num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem;color:var(--muted);white-space:pre-wrap;word-break:break-word}
+  button{background:var(--due);color:#082f49;border:0;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer;font-size:.9rem}
+  button:hover{filter:brightness(1.1)}
+  #tlwrap{overflow-x:auto}
+  svg{display:block;max-width:100%}
+  canvas{width:100%;height:300px;display:block}
+  .quiz .q{margin-bottom:14px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+  .quiz .q:last-child{border-bottom:0}
+  .opt{display:block;margin:4px 0;font-size:.92rem}
+  .opt input{margin-right:8px;accent-color:var(--due)}
+  .fb{margin-top:6px;font-size:.85rem;padding:6px 8px;border-radius:6px;display:none}
+  .fb.ok{display:block;background:rgba(74,222,128,.15);color:var(--ok)}
+  .fb.bad{display:block;background:rgba(248,113,113,.15);color:var(--bad)}
+  .legend{display:flex;gap:16px;font-size:.85rem;margin-top:6px;flex-wrap:wrap}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Annuity-Immediate vs. Annuity-Due</h1>
+  <p class="sub">An <b>annuity-immediate</b> pays at the <b>end</b> of each period; an <b>annuity-due</b> pays at the <b>beginning</b>. Because due payments arrive one period earlier, every due payment is discounted one fewer time — so the due is worth more by the factor (1+i).</p>
+
+  <!-- Controls -->
+  <div class="card">
+    <label>Payment per period P: <span class="val" id="oP">$1,000</span></label>
+    <input type="range" id="sP" min="100" max="5000" step="100" value="1000">
+    <label>Term n (years / periods): <span class="val" id="oN">10</span></label>
+    <input type="range" id="sN" min="1" max="25" step="1" value="10">
+    <label>Interest rate i per period: <span class="val" id="oI">5.00%</span></label>
+    <input type="range" id="sI" min="0.5" max="15" step="0.25" value="5">
+  </div>
+
+  <!-- Present values -->
+  <div class="card">
+    <h2>Present values at time 0</h2>
+    <div class="two">
+      <div class="pvcard imm">
+        <div class="pvbig" id="pvImm"></div>
+        <div class="formula">PV<sub>imm</sub> = P · a<sub>n|</sub> = P ·
+          <span class="frac"><span class="top">1 − v<sup>n</sup></span><span class="bot">i</span></span>
+        </div>
+        <div class="num" id="numImm"></div>
+      </div>
+      <div class="pvcard due">
+        <div class="pvbig" id="pvDue"></div>
+        <div class="formula">PV<sub>due</sub> = P · ä<sub>n|</sub> = P · (1+i) · a<sub>n|</sub></div>
+        <div class="num" id="numDue"></div>
+      </div>
+    </div>
+    <div class="num" style="margin-top:10px">Key relationship: ä<sub>n|</sub> = (1+i)·a<sub>n|</sub> = a<sub>n|</sub> + 1 − v<sup>n</sup>.&nbsp; The due is always exactly <span id="relPct"></span> more valuable.</div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="card">
+    <h2>Animated discounting timeline</h2>
+    <p class="sub" style="margin:0 0 8px">Press play: each payment slides back to time 0 after being multiplied by its discount factor v<sup>t</sup> = (1+i)<sup>−t</sup>.</p>
+    <button id="playBtn">▶ Play discounting</button>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--due)"></span>Annuity-due (payments at t = 0 … n−1)</span>
+      <span><span class="dot" style="background:var(--imm)"></span>Annuity-immediate (payments at t = 1 … n)</span>
+    </div>
+    <div id="tlwrap"></div>
+  </div>
+
+  <!-- Chart -->
+  <div class="card">
+    <h2>Present value vs. interest rate</h2>
+    <canvas id="chart" height="300"></canvas>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--due)"></span>PV of annuity-due</span>
+      <span><span class="dot" style="background:var(--imm)"></span>PV of annuity-immediate</span>
+      <span><span class="dot" style="background:#e2e8f0"></span>Current i</span>
+    </div>
+  </div>
+
+  <!-- Quiz -->
+  <div class="card quiz">
+    <h2>Check your understanding</h2>
+    <div class="q" data-ans="1">
+      <p><b>Q1.</b> In an annuity-due, payments occur:</p>
+      <label class="opt"><input type="radio" name="q1" value="0">At the end of each period</label>
+      <label class="opt"><input type="radio" name="q1" value="1">At the beginning of each period</label>
+      <label class="opt"><input type="radio" name="q1" value="2">At time 0 only</label>
+      <button data-check="q1">Check</button>
+      <div class="fb" id="fb-q1"></div>
+    </div>
+    <div class="q" data-ans="2">
+      <p><b>Q2.</b> What is the present value of a 5-year annuity-<u>immediate</u> paying $1,000 at i = 10%?</p>
+      <label class="opt"><input type="radio" name="q2" value="0">$6,209.21</label>
+      <label class="opt"><input type="radio" name="q2" value="1">$3,790.79</label>
+      <label class="opt"><input type="radio" name="q2" value="2">$4,169.87</label>
+      <label class="opt"><input type="radio" name="q2" value="3">$5,000.00</label>
+      <button data-check="q2">Check</button>
+      <div class="fb" id="fb-q2"></div>
+    </div>
+    <div class="q" data-ans="1">
+      <p><b>Q3.</b> For n = 10, i = 5% and P = $1,000, the annuity-<u>immediate</u> PV is $7,721.73. What is the annuity-<u>due</u> PV?</p>
+      <label class="opt"><input type="radio" name="q3" value="0">$7,721.73 — timing doesn’t affect PV</label>
+      <label class="opt"><input type="radio" name="q3" value="1">$8,107.82</label>
+      <label class="opt"><input type="radio" name="q3" value="2">$7,354.03</label>
+      <label class="opt"><input type="radio" name="q3" value="3">$8,465.44</label>
+      <button data-check="q3">Check</button>
+      <div class="fb" id="fb-q3"></div>
+    </div>
+  </div>
+
+  <p class="sub">All values are exact under the standard model: level payments at period boundaries, effective rate i per period, v = 1/(1+i).</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var sP=document.getElementById('sP'), sN=document.getElementById('sN'), sI=document.getElementById('sI');
+  var animId=null;
+
+  function P(){return parseFloat(sP.value);}
+  function n(){return parseInt(sN.value,10);}
+  function i(){return parseFloat(sI.value)/100;}
+  function money(x){return '$'+x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function money0(x){return '$'+Math.round(x).toLocaleString('en-US');}
+
+  function compute(){
+    var r=i(), v=1/(1+r), N=n(), p=P();
+    var vn=Math.pow(v,N);
+    var a=(1-vn)/r;
+    var adue=(1+r)*a;
+    return {p:p,N:N,r:r,v:v,vn:vn,a:a,adue:adue,pvImm:p*a,pvDue:p*adue};
+  }
+
+  function updateText(){
+    var c=compute();
+    document.getElementById('oP').textContent=money0(c.p);
+    document.getElementById('oN').textContent=c.N;
+    document.getElementById('oI').textContent=(c.r*100).toFixed(2)+'%';
+    document.getElementById('pvImm').textContent=money(c.pvImm);
+    document.getElementById('pvDue').textContent=money(c.pvDue);
+    document.getElementById('relPct').textContent=((c.r*100)).toFixed(2)+'%';
+    document.getElementById('numImm').textContent =
+      'v = 1/(1+i) = 1/1.'+c.r.toFixed(4).split('.')[1]+' ... = '+c.v.toFixed(6)+'\n'+
+      'a_'+c.N+' = (1 − v^'+c.N+')/i = (1 − '+c.vn.toFixed(6)+')/'+c.r.toFixed(4)+' = '+c.a.toFixed(4)+'\n'+
+      'PV_imm = P · a_'+c.N+' = '+money0(c.p)+' × '+c.a.toFixed(4)+' = '+money(c.pvImm);
+    document.getElementById('numDue').textContent =
+      'ä_'+c.N+' = (1+i)·a_'+c.N+' = '+(1+c.r).toFixed(4)+' × '+c.a.toFixed(4)+' = '+c.adue.toFixed(4)+'\n'+
+      'PV_due = P · ä_'+c.N+' = '+money0(c.p)+' × '+c.adue.toFixed(4)+' = '+money(c.pvDue);
+  }
+
+  // ---------- Timeline ----------
+  function buildTimeline(){
+    if(animId){cancelAnimationFrame(animId);animId=null;}
+    var c=compute(), N=c.N, p=c.p, r=c.r;
+    var W=900,H=340,padL=55,padR=40,axisY=170;
+    var span=W-padL-padR;
+    function x(t){return padL + t*span/N;}
+    var s='<svg viewBox="0 0 '+W+' '+H+'" width="900" height="'+H+'" role="img" aria-label="Discounting timeline" style="max-width:900px">';
+    s+='<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#64748b"/></marker></defs>';
+    // axis
+    s+='<line x1="'+padL+'" y1="'+axisY+'" x2="'+(W-15)+'" y2="'+axisY+'" stroke="#94a3b8" stroke-width="2"/>';
+    for(var t=0;t<=N;t++){
+      s+='<line x1="'+x(t)+'" y1="'+(axisY-5)+'" x2="'+x(t)+'" y2="'+(axisY+5)+'" stroke="#94a3b8"/>';
+      s+='<text x="'+x(t)+'" y="'+(axisY+20)+'" fill="#94a3b8" font-size="12" text-anchor="middle">'+t+'</text>';
+    }
+    // faint discount arrows + payment markers
+    for(var t=0;t<N;t++){
+      // due: payment at t (above), immediate: payment at t+1 (below)
+      var xd=x(t), xi=x(t+1), vf=Math.pow(1/(1+r),t), vi=Math.pow(1/(1+r),t+1);
+      s+='<line x1="'+xd+'" y1="96" x2="'+(padL+4)+'" y2="'+(axisY-6)+'" stroke="#38bdf8" stroke-opacity="0.25" marker-end="url(#ar)"/>';
+      s+='<circle cx="'+xd+'" cy="80" r="7" fill="#38bdf8"/>';
+      s+='<text x="'+xd+'" y="62" fill="#38bdf8" font-size="11" text-anchor="middle">P·v^'+t+'='+money(p*vf)+'</text>';
+      s+='<line x1="'+xi+'" y1="'+(axisY+64)+'" x2="'+(padL+4)+'" y2="'+(axisY+6)+'" stroke="#fbbf24" stroke-opacity="0.25" marker-end="url(#ar)"/>';
+      s+='<circle cx="'+xi+'" cy="'+(axisY+80)+'" r="7" fill="#fbbf24"/>';
+      s+='<text x="'+xi+'" y="'+(axisY+104)+'" fill="#fbbf24" font-size="11" text-anchor="middle">P·v^'+(t+1)+'='+money(p*vi)+'</text>';
+    }
+    s+='<text x="'+padL+'" y="30" fill="#38bdf8" font-size="13" id="tlDue">due subtotal: —</text>';
+    s+='<text x="'+padL+'" y="'+(H-8)+'" fill="#fbbf24" font-size="13" id="tlImm">immediate subtotal: —</text>';
+    s+='<g id="tlAnim"></g></svg>';
+    document.getElementById('tlwrap').innerHTML=s;
+  }
+
+  function playTimeline(){
+    if(animId){cancelAnimationFrame(animId);animId=null;}
+    var c=compute(), N=c.N, p=c.p, r=c.r;
+    var W=900,H=340,padL=55,axisY=170,span=W-padL-40;
+    function x(t){return padL + t*span/N;}
+    var svg=document.querySelector('#tlwrap svg');
+    if(!svg){buildTimeline();svg=document.querySelector('#tlwrap svg');}
+    var g=document.getElementById('tlAnim');
+    var sumDue=0,sumImm=0,k=0,phase=0,start=null;
+    var DUR=650;
+    var dueEl=document.getElementById('tlDue'), immEl=document.getElementById('tlImm');
+    dueEl.textContent='due subtotal: $0.00'; immEl.textContent='immediate subtotal: $0.00';
+    function frame(ts){
+      if(!start)start=ts;
+      var el=(ts-start)/DUR; if(el>1)el=1;
+      var e=el<0.5?2*el*el:1-Math.pow(-2*el+2,2)/2; // ease in/out
+      var isDue=phase===0, t=k;
+      var xt=isDue?x(t):x(t+1), yt=isDue?80:axisY+80;
+      var px=xt+(padL-xt)*e, py=yt+(axisY-yt)*e;
+      var col=isDue?'#38bdf8':'#fbbf24';
+      var disc=Math.pow(1/(1+r),isDue?t:t+1);
+      g.innerHTML='<circle cx="'+px+'" cy="'+py+'" r="9" fill="'+col+'" stroke="#fff" stroke-width="1.5"/>'+
+        '<text x="'+px+'" y="'+(py-14)+'" fill="'+col+'" font-size="12" text-anchor="middle">'+money(p*disc)+'</text>';
+      if(el>=1){
+        g.innerHTML='';
+        if(isDue){sumDue+=p*disc;dueEl.textContent='due subtotal: '+money(sumDue);}
+        else{sumImm+=p*disc;immEl.textContent='immediate subtotal: '+money(sumImm);}
+        phase=1;k=0;start=null;
+        if(sumImm>0 || c.N>0 && !isDue){/* continue */}
+        // continue immediately into immediate phase for next k
+        // (fallthrough below)
+      }
+      if(phase===1){
+        // run immediate phase
+        if(el>=1){start=ts;}
+        runImm();
+        return;
+      }
+      k++;
+      start=ts;
+      if(k>=N){
+        animId=null;
+        g.innerHTML='<text x="'+padL+'" y="'+(H/2)+'" fill="#e2e8f0" font-size="15" font-weight="bold">Due: '+money(sumDue)+'   vs   Immediate: '+money(sumImm)+'   (difference = '+money(sumDue-sumImm)+' = P·i·a_'+N+')</text>';
+        return;
+      }
+      animId=requestAnimationFrame(frame);
+    }
+    function runImm(){
+      var el2=null, t=k;
+      var xt=x(t+1), yt=axisY+80;
+      function frame2(ts){
+        if(start===null||start===undefined)start=ts;
+        el2=(ts-start)/DUR; if(el2>1)el2=1;
+        var e=el2<0.5?2*el2*el2:1-Math.pow(-2*el2+2,2)/2;
+        var px=xt+(padL-xt)*e, py=yt+(axisY-yt)*e;
+        var disc=Math.pow(1/(1+r),t+1);
+        g.innerHTML='<circle cx="'+px+'" cy="'+py+'" r="9" fill="#fbbf24" stroke="#fff" stroke-width="1.5"/>'+
+          '<text x="'+px+'" y="'+(py-14)+'" fill="#fbbf24" font-size="12" text-anchor="middle">'+money(p*disc)+'</text>';
+        if(el2>=1){
+          g.innerHTML='';
+          sumImm+=p*disc;
+          immEl.textContent='immediate subtotal: '+money(sumImm);
+          k++;start=null;
+          if(k>=N){
+            animId=null;
+            g.innerHTML='<text x="'+padL+'" y="'+(H/2)+'" fill="#e2e8f0" font-size="15" font-weight="bold">Due: '+money(sumDue)+'   vs   Immediate: '+money(sumImm)+'   (difference = '+money(sumDue-sumImm)+' = P·i·a_'+N+')</text>';
+            return;
+          }
+          animId=requestAnimationFrame(frame2);
+          return;
+        }
+        animId=requestAnimationFrame(frame2);
+      }
+      animId=requestAnimationFrame(frame2);
+    }
+    // Start with due phase
+    animId=requestAnimationFrame(frame);
+  }
+
+  // ---------- Chart ----------
+  function drawChart(){
+    var cv=document.getElementById('chart');
+    var dpr=window.devicePixelRatio||1;
+    var w=cv.clientWidth||600, h=300;
+    cv.width=w*dpr; cv.height=h*dpr;
+    var ctx=cv.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,w,h);
+    var c=compute(), N=c.N, p=c.p;
+    var imin=0.005, imax=0.15;
+    var pts=[], maxPV=0;
+    for(var r=imin;r<=imax+1e-9;r+=0.0025){
+      var vn=Math.pow(1/(1+r),N);
+      var a=(1-vn)/r, ad=(1+r)*a;
+      pts.push([r,p*a,p*ad]);
+      if(p*ad>maxPV)maxPV=p*ad;
+    }
+    var padL=64,padR=14,padT=14,padB=34;
+    var plotW=w-padL-padR, plotH=h-padT-padB;
+    var top=maxPV*1.05;
+    function X(r){return padL+(r-imin)/(imax-imin)*plotW;}
+    function Y(v){return padT+plotH-(v/top)*plotH;}
+    // grid + axes
+    ctx.strokeStyle='#334155';ctx.fillStyle='#94a3b8';ctx.font='11px system-ui';
+    var steps=5;
+    for(var s=0;s<=steps;s++){
+      var val=top*s/steps, y=Y(val);
+      ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();
+      ctx.textAlign='right';
+      ctx.fillText(val>=1000?(val/1000).toFixed(1)+'k':val.toFixed(0),padL-6,y+4);
+    }
+    for(var r2=imin;r2<=imax+1e-9;r2+=0.025){
+      var xx=X(r2);
+      ctx.beginPath();ctx.moveTo(xx,padT);ctx.lineTo(xx,padT+plotH);ctx.stroke();
+      ctx.textAlign='center';
+      ctx.fillText((r2*100).toFixed(1)+'%',xx,h-14);
+    }
+    ctx.textAlign='left';ctx.fillText('i (annual effective rate)',padL,h-2);
+    // lines
+    function line(idx,color){
+      ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.beginPath();
+      for(var k=0;k<pts.length;k++){
+        var xx=X(pts[k][0]), yy=Y(pts[k][idx]);
+        if(k===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);
+      }
+      ctx.stroke();
+    }
+    line(2,'#38bdf8'); line(1,'#fbbf24');
+    // current i marker
+    var xc=X(c.r);
+    ctx.strokeStyle='#e2e8f0';ctx.setLineDash([5,4]);ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(xc,padT);ctx.lineTo(xc,padT+plotH);ctx.stroke();
+    ctx.setLineDash([]);
+    var vn=Math.pow(1/(1+c.r),N), a=(1-vn)/c.r;
+    ctx.fillStyle='#e2e8f0';ctx.beginPath();ctx.arc(xc,Y(p*a),4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.arc(xc,Y(p*(1+c.r)*a),4,0,Math.PI*2);ctx.fill();
+    ctx.textAlign='center';
+    ctx.fillText('i = '+(c.r*100).toFixed(2)+'%',xc,padT+12);
+  }
+
+  function updateAll(){
+    updateText();
+    buildTimeline();
+    drawChart();
+  }
+
+  sP.addEventListener('input',updateAll);
+  sN.addEventListener('input',updateAll);
+  sI.addEventListener('input',updateAll);
+  document.getElementById('playBtn').addEventListener('click',playTimeline);
+  window.addEventListener('resize',drawChart);
+
+  // ---------- Quiz ----------
+  var explanations={
+    q1:{ok:'Correct! A due pays at the START of each period, so the first payment occurs at time 0 and is never discounted.',
+        bad:'Not quite. The annuity-DUE pays at the BEGINNING of each period (first payment at time 0). The immediate pays at the END.'},
+    q2:{ok:'Correct! a(5, 10%) = (1 − 1.1^−5)/0.1 = 3.790787, so PV = $1,000 × 3.790787 = $3,790.79.',
+        bad:'No. Compute a(5|10%) = (1 − 1.1^−5)/0.1 = 3.790787, then PV = 1000 × 3.790787 = $3,790.79. ($4,169.87 would be the annuity-DUE.)'},
+    q3:{ok:'Correct! ä = (1+i)·a, so PV_due = 7,721.73 × 1.05 = $8,107.82. Each due payment is discounted one less period.',
+        bad:'No. The due value is the immediate value multiplied by (1+i): 7,721.73 × 1.05 = $8,107.82, since every payment arrives one period earlier.'}
+  };
+  var buttons=document.querySelectorAll('[data-check]');
+  for(var b=0;b<buttons.length;b++){
+    buttons[b].addEventListener('click',function(){
+      var name=this.getAttribute('data-check');
+      var q=this.parentNode;
+      var ans=parseInt(q.getAttribute('data-ans'),10);
+      var sel=q.querySelector('input[name="'+name+'"]:checked');
+      var fb=document.getElementById('fb-'+name);
+      if(!sel){
+        fb.className='fb bad';fb.textContent='Select an answer first.';return;
+      }
+      if(parseInt(sel.value,10)===ans){fb.className='fb ok';fb.textContent=explanations[name].ok;}
+      else{fb.className='fb bad';fb.textContent=explanations[name].bad;}
+    });
+  }
+
+  updateAll();
+})();
+</script>
+</body>
+</html>

@@ -16,7 +16,7 @@ iframe{width:100%;height:560px;border:0;border-top:1px solid var(--line);backgro
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--card);margin-top:12px}th,td{text-align:left;padding:9px 12px;border:1px solid var(--line)}
 </style></head><body><main>
 <h1>Nano vs qwen4: same jobs, side by side</h1>
-<p>Two AI models running entirely on one laptop (8 GB graphics card, 48 GB memory), given identical prompts on 19 December 2026. The pages are exactly as each model wrote them, mistakes included, except for one repaired game that is clearly marked.</p>
+<p>Two AI models running entirely on one laptop (8 GB graphics card, 48 GB memory), given identical prompts on 19 December 2026. The pages are exactly as each model wrote them, mistakes included, except for two repaired pages that are clearly marked.</p>
 <div class="scroll"><table><tr><th></th><th>Mistral 5 Nano (95B, 2-bit)</th><th>Qwen4-35B-A3B (3-bit)</th></tr>
 <tr><td>Writing speed</td><td>about 36 tokens/s</td><td>about 55 tokens/s</td></tr>
 <tr><td>Reading a long prompt</td><td>about 630 tokens/s</td><td>about 1,560 tokens/s</td></tr>
@@ -45,6 +45,6 @@ iframe{width:100%;height:560px;border:0;border-top:1px solid var(--line);backgro
 <h2>Annuity-immediate vs annuity-due explainer</h2>
 <div class="pair">
 <div class="card"><div class="txt"><h3>Nano</h3>Not finished</div><div class="none">Stopped early when the test settings were changed, and not rerun.</div></div>
-<div class="card"><div class="txt"><h3>qwen4</h3>3 min 19 s. <a href="qwen4-annuity.html">Open full page</a><ul><li><span class="ok">Present values correct</span> on all five settings tested</li><li><span class="bad">Quiz question 2 is marked wrongly:</span> $3,790.79 is the right answer, but the page rejects it</li><li><span class="bad">The "Play discounting" animation is broken</span> and shows $0.00 totals</li></ul></div><iframe loading="lazy" title="qwen4's annuity explainer" src="qwen4-annuity.html"></iframe></div>
+<div class="card"><div class="txt"><h3>qwen4</h3>3 min 19 s. <a href="qwen4-annuity.html">Open the repaired page</a> or <a href="qwen4-annuity-original.html">see the original</a><ul><li><span class="ok">Present values correct</span> on all five settings tested</li><li><span class="bad">The original had two faults:</span> quiz question 2 rejected the right answer ($3,790.79), and the animation showed $0.00 totals</li><li>Shown here: a copy with both repaired by Claude</li></ul></div><iframe loading="lazy" title="qwen4's annuity explainer, repaired" src="qwen4-annuity.html"></iframe></div>
 </div>
 </main></body></html>
