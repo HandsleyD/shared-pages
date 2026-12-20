@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Annuity Due Visualiser — 7% quarterly, 25 years</title>
+<style>
+  :root{
+    --bg:#ffffff; --card:#f6f7f9; --text:#1a1d21; --muted:#6b7280;
+    --border:#e5e7eb; --accent:#2563eb; --accent2:#9ca3af; --ok:#059669;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#111418; --card:#1a1f26; --text:#e7eaee; --muted:#9aa3af;
+           --border:#2a313a; --accent:#60a5fa; --accent2:#6b7280; --ok:#34d399; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
+  .wrap{max-width:860px;margin:0 auto}
+  h1{font-size:1.15rem;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:.85rem;margin-bottom:14px}
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+            background:var(--card);border:1px solid var(--border);
+            border-radius:10px;padding:12px;margin-bottom:14px}
+  .controls label{font-size:.85rem;color:var(--muted)}
+  input[type=range]{flex:1;min-width:160px;accent-color:var(--accent)}
+  .payval{font-weight:600;font-variant-numeric:tabular-nums;min-width:90px;text-align:right}
+  .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+           gap:10px;margin-bottom:14px}
+  .metric{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+  .metric .k{font-size:.75rem;color:var(--muted);margin-bottom:2px}
+  .metric .v{font-size:1.05rem;font-weight:600;font-variant-numeric:tabular-nums}
+  .chartbox{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px}
+  canvas{width:100%;height:340px;display:block}
+  .legend{display:flex;gap:16px;font-size:.8rem;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+  .legend span::before{content:"";display:inline-block;width:18px;height:3px;
+    border-radius:2px;margin-right:6px;vertical-align:middle}
+  .lg-due::before{background:var(--accent)}
+  .lg-ord::before{background:var(--accent2)}
+  .tip{font-size:.8rem;color:var(--muted);margin-top:6px;min-height:1.2em;font-variant-numeric:tabular-nums}
+  .note{font-size:.75rem;color:var(--muted);margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Annuity due vs ordinary annuity</h1>
+  <div class="sub">7% p.a. (1.75% per quarter), quarterly payments, 25 years (100 payments). Payments at the start of each period for the due version.</div>
+
+  <div class="controls">
+    <label for="pay">Quarterly payment</label>
+    <input type="range" id="pay" min="0" max="1000" step="10" value="100" aria-label="Quarterly payment amount">
+    <div class="payval" id="payval">£100</div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric"><div class="k">Total contributed</div><div class="v" id="m-contrib">£10,000</div></div>
+    <div class="metric"><div class="k">Final value (due)</div><div class="v" id="m-fv" style="color:var(--accent)">£27,142</div></div>
+    <div class="metric"><div class="k">Final value (ordinary)</div><div class="v" id="m-fvo">£26,675</div></div>
+    <div class="metric"><div class="k">Present value (due)</div><div class="v" id="m-pv">£4,789</div></div>
+    <div class="metric"><div class="k">Interest earned</div><div class="v" id="m-int" style="color:var(--ok)">£17,142</div></div>
+    <div class="metric"><div class="k">Due advantage</div><div class="v" id="m-adv">£467</div></div>
+  </div>
+
+  <div class="chartbox">
+    <canvas id="chart" role="img" aria-label="Line chart of annuity balance growth over 25 years"></canvas>
+    <div class="legend"><span class="lg-due">Annuity due (paid at start)</span><span class="lg-ord">Ordinary annuity (paid at end)</span></div>
+    <div class="tip" id="tip">Hover or drag across the chart for values.</div>
+  </div>
+
+  <div class="note">Balances assume interest compounds quarterly at 1.75%. Values scale linearly with the payment, so this chart shows the shape for any amount.</div>
+</div>
+
+<script>
+const DUE = [0.0, 1.0175, 2.0528, 3.1062, 4.1781, 5.2687, 6.3784, 7.5075, 8.6564, 9.8254, 11.0148, 12.2251, 13.4565, 14.7095, 15.9844, 17.2817, 18.6016, 19.9446, 21.3112, 22.7016, 24.1164, 25.5559, 27.0207, 28.511, 30.0275, 31.5704, 33.1404, 34.7379, 36.3633, 38.0172, 39.7, 41.4122, 43.1544, 44.9271, 46.7308, 48.5661, 50.4335, 52.3336, 54.267, 56.2341, 58.2357, 60.2724, 62.3446, 64.4532, 66.5986, 68.7816, 71.0027, 73.2628, 75.5624, 77.9022, 80.283, 82.7055, 85.1703, 87.6783, 90.2302, 92.8267, 95.4687, 98.1569, 100.8921, 103.6752, 106.507, 109.3884, 112.3202, 115.3033, 118.3386, 121.427, 124.5695, 127.767, 131.0204, 134.3308, 137.699, 141.1263, 144.6135, 148.1617, 151.7721, 155.4456, 159.1834, 162.9866, 166.8563, 170.7938, 174.8002, 178.8767, 183.0246, 187.245, 191.5393, 195.9087, 200.3546, 204.8783, 209.4812, 214.1646, 218.93, 223.7788, 228.7124, 233.7324, 238.8402, 244.0374, 249.3255, 254.7062, 260.1811, 265.7518, 271.4199];
+const ORD = [0.0, 1.0, 2.0175, 3.0528, 4.1062, 5.1781, 6.2687, 7.3784, 8.5075, 9.6564, 10.8254, 12.0148, 13.2251, 14.4565, 15.7095, 16.9844, 18.2817, 19.6016, 20.9446, 22.3112, 23.7016, 25.1164, 26.5559, 28.0207, 29.511, 31.0275, 32.5704, 34.1404, 35.7379, 37.3633, 39.0172, 40.7, 42.4122, 44.1544, 45.9271, 47.7308, 49.5661, 51.4335, 53.3336, 55.267, 57.2341, 59.2357, 61.2724, 63.3446, 65.4532, 67.5986, 69.7816, 72.0027, 74.2628, 76.5624, 78.9022, 81.283, 83.7055, 86.1703, 88.6783, 91.2302, 93.8267, 96.4687, 99.1569, 101.8921, 104.6752, 107.507, 110.3884, 113.3202, 116.3033, 119.3386, 122.427, 125.5695, 128.767, 132.0204, 135.3308, 138.699, 142.1263, 145.6135, 149.1617, 152.7721, 156.4456, 160.1834, 163.9866, 167.8563, 171.7938, 175.8002, 179.8767, 184.0246, 188.245, 192.5393, 196.9087, 201.3546, 205.8783, 210.4812, 215.1646, 219.93, 224.7788, 229.7124, 234.7324, 239.8402, 245.0374, 250.3255, 255.7062, 261.1811, 266.7518];
+const N = DUE.length - 1;           // quarters
+const PV_UNIT = 47.884966;          // per £1 per quarter
+const FV_DUE_UNIT = DUE[N], FV_ORD_UNIT = ORD[N];
+
+const canvas = document.getElementById('chart');
+const ctx = canvas.getContext('2d');
+const slider = document.getElementById('pay');
+const fmt = x => '£' + Math.round(x).toLocaleString('en-GB');
+
+let P = 100;
+
+function css(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+function draw(hoverQ){
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+
+  const padL = 56, padR = 12, padT = 12, padB = 30;
+  const pw = w - padL - padR, ph = h - padT - padB;
+  const maxY = Math.max(FV_DUE_UNIT * P, 1) * 1.05;
+  const X = q => padL + (q / N) * pw;
+  const Y = v => padT + ph - (v / maxY) * ph;
+
+  // gridlines + axes
+  ctx.strokeStyle = css('--border'); ctx.fillStyle = css('--muted');
+  ctx.font = '11px system-ui, sans-serif'; ctx.lineWidth = 1;
+  const ySteps = 5;
+  for (let s = 0; s <= ySteps; s++){
+    const v = maxY * s / ySteps, y = Y(v);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText(v >= 1000 ? '£' + Math.round(v/1000) + 'k' : '£' + Math.round(v), padL - 6, y);
+  }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (let yr = 0; yr <= 25; yr += 5){
+    ctx.fillText(yr === 0 ? '0' : yr + 'y', X(yr*4), padT + ph + 6);
+  }
+
+  function line(arr, color, width){
+    ctx.strokeStyle = color; ctx.lineWidth = width;
+    ctx.beginPath();
+    for (let q = 0; q <= N; q++){
+      const x = X(q), y = Y(arr[q] * P);
+      q === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+  line(ORD, css('--accent2'), 2);
+  line(DUE, css('--accent'), 2.5);
+
+  // hover crosshair
+  if (hoverQ != null && hoverQ >= 0 && hoverQ <= N){
+    const q = Math.round(hoverQ);
+    ctx.strokeStyle = css('--muted'); ctx.setLineDash([4,4]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(X(q), padT); ctx.lineTo(X(q), padT+ph); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = css('--accent');
+    ctx.beginPath(); ctx.arc(X(q), Y(DUE[q]*P), 4, 0, 7); ctx.fill();
+    ctx.fillStyle = css('--accent2');
+    ctx.beginPath(); ctx.arc(X(q), Y(ORD[q]*P), 4, 0, 7); ctx.fill();
+    const yrs = (q/4).toFixed(2).replace(/\.?0+$/,'');
+    document.getElementById('tip').textContent =
+      'Year ' + yrs + ' — due: ' + fmt(DUE[q]*P) + '  ·  ordinary: ' + fmt(ORD[q]*P) +
+      '  ·  contributed so far: ' + fmt(P*q);
+  }
+}
+
+function updateMetrics(){
+  P = +slider.value;
+  document.getElementById('payval').textContent = fmt(P);
+  document.getElementById('m-contrib').textContent = fmt(P * 100);
+  document.getElementById('m-fv').textContent = fmt(FV_DUE_UNIT * P);
+  document.getElementById('m-fvo').textContent = fmt(FV_ORD_UNIT * P);
+  document.getElementById('m-pv').textContent = fmt(PV_UNIT * P);
+  document.getElementById('m-int').textContent = fmt((FV_DUE_UNIT - 100) * P);
+  document.getElementById('m-adv').textContent = fmt((FV_DUE_UNIT - FV_ORD_UNIT) * P);
+  draw(lastHover);
+}
+
+let lastHover = null;
+function qFromEvent(e){
+  const r = canvas.getBoundingClientRect();
+  const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+  const padL = 56, padR = 12;
+  const pw = r.width - padL - padR;
+  return Math.max(0, Math.min(N, (x - padL) / pw * N));
+}
+canvas.addEventListener('mousemove', e => { lastHover = qFromEvent(e); updateMetrics(); });
+canvas.addEventListener('touchmove', e => { lastHover = qFromEvent(e); updateMetrics(); }, {passive:true});
+canvas.addEventListener('mouseleave', () => { lastHover = null;
+  document.getElementById('tip').textContent = 'Hover or drag across the chart for values.'; draw(null); });
+slider.addEventListener('input', updateMetrics);
+window.addEventListener('resize', () => draw(lastHover));
+updateMetrics();
+</script>
+</body>
+</html>
